@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoTaha | Math Grade 12</title><meta name="description" content="أستاذ محمد طه – رياضيات الصف الثاني عشر في الإمارات: حصص مسجلة وملفات وتدريب.">
+<link rel="icon" href="assets/icon1.jpg"><link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"></head><body>
+<header id="nav"></header>
+<main>
+<section class="wrap hero"><div><span class="eyebrow" data-i18n="eyebrow"></span>
+<h1><span data-i18n="hero_h"></span> <span class="g" data-i18n="hero_h2"></span></h1><p data-i18n="hero_p"></p>
+<div class="acts"><a class="btn" href="https://forms.office.com/r/GAWTce3ibP" data-i18n="reg"></a><a class="btn ghost" href="lessons.html" data-i18n="free"></a></div>
+<div class="stats"><div><b>31</b><span data-i18n="st1"></span></div><div><b>2</b><span data-i18n="st2"></span></div><div><b>∞</b><span data-i18n="st3"></span></div></div></div>
+<div class="plot"><div class="bar"><i></i><i></i><i></i><span>f(x) = 1.2 sin x + 0.4 sin 2.3x</span></div><canvas id="plot" aria-label="f(x)"></canvas><small id="sl"></small></div></section>
+<section class="wrap"><h2 data-i18n="tracks_h"></h2><div class="tracks">
+<div class="track"><div class="num">16</div><h3 data-i18n="adv"></h3><p data-i18n="n16"></p><div class="chips" data-chips="adv_t"></div><a class="btn" href="lessons.html#adv" data-i18n="open"></a></div>
+<div class="track"><div class="num">15</div><h3 data-i18n="gen"></h3><p data-i18n="n15"></p><div class="chips" data-chips="gen_t"></div><a class="btn" href="lessons.html#gen" data-i18n="open"></a></div></div></section>
+<section class="wrap"><h2 data-i18n="how_h"></h2><div class="steps">
+<div><h3 data-i18n="s1"></h3><p data-i18n="s1d"></p></div><div><h3 data-i18n="s2"></h3><p data-i18n="s2d"></p></div><div><h3 data-i18n="s3"></h3><p data-i18n="s3d"></p></div></div></section>
+<section class="wrap"><h2 data-i18n="feat_h"></h2><div class="feats">
+<div><img src="assets/presentation.png" alt=""><h3 data-i18n="f1"></h3><p data-i18n="f1d"></p></div><div><img src="assets/folder.png" alt=""><h3 data-i18n="f2"></h3><p data-i18n="f2d"></p></div>
+<div><img src="assets/writing.png" alt=""><h3 data-i18n="f3"></h3><p data-i18n="f3d"></p></div><div><img src="assets/chat.png" alt=""><h3 data-i18n="f4"></h3><p data-i18n="f4d"></p></div></div></section>
+<section class="wrap"><h2 data-i18n="team_h"></h2><div class="team">
+<div><img src="assets/mr.PNG" alt=""><b>Mohamed Taha</b><span data-i18n="t1"></span><br><span dir="ltr">24motaha@gmail.com · +971 56 615 1988</span></div>
+<div><img src="assets/graduation-hat.png" alt=""><b>Waad Alaa</b><span data-i18n="t2"></span></div>
+<div><img src="assets/graduation-hat.png" alt=""><b>Zainab Yhya</b><span data-i18n="t3"></span><br><span dir="ltr">za.ayx28@gmail.com</span></div></div></section>
+<section class="wrap"><div class="cta"><h2 data-i18n="cta_h"></h2><a class="btn" href="https://forms.office.com/r/GAWTce3ibP" data-i18n="reg"></a></div></section>
+<section class="wrap" id="contact"><h2 data-i18n="contact_h"></h2>
+<form class="box" action="https://formspree.io/f/mrbzevbe" method="post" autocomplete="off">
+<input name="Full_Name" data-ph="name" required><input name="Email_Address" type="email" data-ph="email" required>
+<input name="Mobile_Number" type="tel" data-ph="phone" required><input name="Email_Subject" data-ph="subject" required>
+<textarea name="Message" rows="4" data-ph="msg" required></textarea><button type="submit" data-i18n="send"></button></form>
+<p style="margin-top:1.2rem"><a class="btn ghost" href="https://wa.me/971566151988" target="_blank" rel="noopener">WhatsApp</a> <a class="btn ghost" href="https://t.me/+971566151988" target="_blank" rel="noopener">Telegram</a></p></section>
+</main>
+<footer>© 2026 MoTaha — <span data-i18n="rights"></span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script><script src="assets/app.js"></script>
+<script>
+const c=document.getElementById('plot'),x=c.getContext('2d'),sl=document.getElementById('sl');let mx=.8;
+const f=u=>1.2*Math.sin(u)+.4*Math.sin(2.3*u),d=u=>(f(u+1e-3)-f(u-1e-3))/2e-3;
+function draw(){const k=devicePixelRatio||1,w=c.width=c.clientWidth*k,h=c.height=c.clientHeight*k,sx=w/12,sy=h/5,X=u=>w/2+u*sx,Y=v=>h/2-v*sy;
+x.clearRect(0,0,w,h);x.lineWidth=1*k;x.strokeStyle='rgba(255,255,255,.08)';x.beginPath();
+for(let i=-6;i<=6;i++){x.moveTo(X(i),0);x.lineTo(X(i),h)}for(let j=-2;j<=2;j++){x.moveTo(0,Y(j));x.lineTo(w,Y(j))}x.stroke();
+x.strokeStyle='rgba(255,255,255,.3)';x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.moveTo(w/2,0);x.lineTo(w/2,h);x.stroke();
+const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#8b7bff');g.addColorStop(1,'#3fc1c9');
+x.lineWidth=3*k;x.strokeStyle=g;x.shadowColor='#8b7bff';x.shadowBlur=14*k;x.beginPath();
+for(let i=0;i<=w;i+=2){const u=(i-w/2)/sx;i?x.lineTo(i,Y(f(u))):x.moveTo(i,Y(f(u)))}x.stroke();x.shadowBlur=0;
+const m=d(mx);x.lineWidth=2*k;x.strokeStyle='#fff';x.beginPath();x.moveTo(X(mx-2),Y(f(mx)-2*m));x.lineTo(X(mx+2),Y(f(mx)+2*m));x.stroke();
+x.fillStyle='#3fc1c9';x.beginPath();x.arc(X(mx),Y(f(mx)),7*k,0,7);x.fill();x.strokeStyle='#fff';x.stroke();
+sl.textContent=t('slope')+'  f′('+mx.toFixed(2)+') = '+m.toFixed(2)}
+c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();mx=((e.clientX-r.left)/r.width-.5)*12;draw()});
+addEventListener('resize',draw);
+const chips=()=>document.querySelectorAll('[data-chips]').forEach(e=>e.innerHTML=t(e.dataset.chips).split('|').map(v=>`<span class="chip">${esc(v)}</span>`).join(''));
+document.addEventListener('langchange',()=>{draw();chips()});draw();
+if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('main section:not(.hero)').forEach(s=>{s.classList.add('rv');io.observe(s)})}
+</script></body></html>

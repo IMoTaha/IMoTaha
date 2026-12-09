@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoTaha | Admin</title><link rel="icon" href="assets/icon1.jpg"><link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"></head><body>
+<header id="nav"></header>
+<main class="wrap" id="main" hidden>
+<h2 data-i18n="students"></h2><div style="overflow:auto"><table><tbody id="st"></tbody></table></div>
+<h2 style="margin-top:3rem" data-i18n="add_lesson"></h2>
+<form class="box" id="lf"><label><span data-i18n="track"></span><select id="lt"><option value="adv">adv</option><option value="gen">gen</option></select></label>
+<label><span data-i18n="title"></span><input id="ln" required></label><label><span data-i18n="drive"></span><input id="ld" dir="ltr" required></label>
+<label><span data-i18n="filesin"></span><textarea id="lfiles" dir="ltr" rows="3"></textarea></label>
+<label style="display:flex;gap:.5rem;align-items:center"><input id="lfree" type="checkbox" style="width:auto"><span data-i18n="isfree"></span></label>
+<div style="display:flex;gap:.6rem"><button type="submit" data-i18n="save"></button><button type="button" class="ghost" id="cx" hidden data-i18n="cancel"></button></div><p class="err" id="m"></p></form>
+<div class="tabs" style="margin-top:2rem"><button class="ghost" id="vadv" data-i18n="adv"></button><button class="ghost" id="vgen" data-i18n="gen"></button></div>
+<ul class="rows" id="ll"></ul></main>
+<p class="wrap err" id="no" hidden data-i18n="forbidden"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script><script src="assets/app.js"></script>
+<script>
+const $=id=>document.getElementById(id);let L=[],tr='adv',editId=null;
+const did=s=>{const m=String(s).match(/\/d\/([\w-]+)/);return m?m[1]:String(s).trim()};
+async function init(){const {data:{session}}=await sb.auth.getSession();let ok=false;
+if(session){const {data}=await sb.from('profiles').select('role').eq('id',session.user.id).maybeSingle();ok=data?.role==='admin'}
+if(!ok){$('no').hidden=false;return}$('main').hidden=false;render()}
+async function render(){
+const [p,e,l]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('enrollments').select('*'),sb.from('lessons').select('*').order('position')]);
+$('st').innerHTML=(p.data||[]).map(u=>{const on=k=>(e.data||[]).some(x=>x.user_id===u.id&&x.track===k&&x.active);
+return `<tr><td>${esc(u.full_name||'')}<br><small dir="ltr">${esc(u.email)}</small></td>`+['adv','gen'].map(k=>
+`<td><button class="${on(k)?'':'ghost'}" data-u="${esc(u.id)}" data-k="${k}" data-on="${on(k)}">${k} ${on(k)?'✓ '+esc(t('revoke')):esc(t('grant'))}</button></td>`).join('')+'</tr>'}).join('');
+$('st').querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+if(b.dataset.on==='true')await sb.from('enrollments').delete().eq('user_id',b.dataset.u).eq('track',b.dataset.k);
+else await sb.from('enrollments').upsert({user_id:b.dataset.u,track:b.dataset.k,active:true},{onConflict:'user_id,track'});render()});
+L=l.data||[];drawL()}
+function drawL(){['adv','gen'].forEach(k=>$('v'+k).style.background=k===tr?'var(--line)':'transparent');
+$('ll').innerHTML=L.filter(x=>x.track===tr).map((x,i)=>`<li data-id="${esc(x.id)}"><span class="h">⠿</span><span>${i+1}</span><span class="t">${esc(x.title)}${x.is_free?` <span class="tag">${esc(t('freeTag'))}</span>`:''}</span>
+<button class="ghost sm" data-a="up" aria-label="up">▲</button><button class="ghost sm" data-a="dn" aria-label="down">▼</button>
+<button class="ghost sm" data-a="ed">${esc(t('edit'))}</button><button class="ghost sm" data-a="rm">${esc(t('del'))}</button></li>`).join('')}
+// الترتيب: يُحفظ في عمود position، والطلاب يرون الحصص مرتبة به
+async function commit(){const ids=[...$('ll').children].map(li=>li.dataset.id);
+const r=await Promise.all(ids.map((id,i)=>{const x=L.find(y=>y.id===id);return x.position===i+1?null:sb.from('lessons').update({position:i+1}).eq('id',id)}).filter(Boolean));
+const er=r.find(x=>x.error);if(er)$('m').textContent=er.error.message;render()}
+$('ll').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const li=b.closest('li'),id=li.dataset.id,a=b.dataset.a;
+if(a==='up'&&li.previousElementSibling){li.parentNode.insertBefore(li,li.previousElementSibling);commit()}
+else if(a==='dn'&&li.nextElementSibling){li.parentNode.insertBefore(li.nextElementSibling,li);commit()}
+else if(a==='ed')fill(L.find(x=>x.id===id));
+else if(a==='rm'&&confirm(t('del')+'؟')){await sb.from('lessons').delete().eq('id',id);commit()}};
+// السحب بالفأرة أو باللمس من المقبض ⠿
+let drag=null;const ul=$('ll');
+ul.onpointerdown=e=>{const h=e.target.closest('.h');if(!h)return;drag=h.closest('li');drag.classList.add('drag');ul.setPointerCapture(e.pointerId)};
+ul.onpointermove=e=>{if(!drag)return;const o=document.elementFromPoint(e.clientX,e.clientY)?.closest('li');
+if(o&&o!==drag&&o.parentNode===ul){const r=o.getBoundingClientRect();ul.insertBefore(drag,e.clientY>r.top+r.height/2?o.nextSibling:o)}};
+ul.onpointerup=ul.onpointercancel=()=>{if(drag){drag.classList.remove('drag');drag=null;commit()}};
+$('vadv').onclick=()=>{tr='adv';drawL()};$('vgen').onclick=()=>{tr='gen';drawL()};
+function fill(x){editId=x.id;$('lt').value=x.track;$('ln').value=x.title;$('ld').value=x.drive_id;$('lfree').checked=x.is_free;
+$('lfiles').value=(x.files||[]).map(f=>f.label+' | '+f.drive_id).join('\n');$('cx').hidden=false;$('lf').scrollIntoView({behavior:'smooth'})}
+function reset(){editId=null;$('lf').reset();$('cx').hidden=true}$('cx').onclick=reset;
+$('lf').onsubmit=async ev=>{ev.preventDefault();
+const files=$('lfiles').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const [a,b]=s.includes('|')?s.split('|'):['PDF',s];return{label:a.trim(),drive_id:did(b)}});
+const row={track:$('lt').value,title:$('ln').value.trim(),drive_id:did($('ld').value),is_free:$('lfree').checked,files};let error;
+if(editId)({error}=await sb.from('lessons').update(row).eq('id',editId));
+else{row.position=Math.max(0,...L.filter(x=>x.track===row.track).map(x=>x.position))+1;row.duration='';({error}=await sb.from('lessons').insert(row))}
+$('m').textContent=error?error.message:t('saved');if(!error){tr=row.track;reset();render()}};
+init();
+</script></body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoTaha | Lessons</title><link rel="icon" href="assets/icon1.jpg"><link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"></head><body>
+<header id="nav"></header>
+<main class="wrap"><h2 data-i18n="lessons_h"></h2>
+<div class="tabs"><button id="tadv" class="ghost" data-i18n="adv"></button><button id="tgen" class="ghost" data-i18n="gen"></button></div>
+<div class="lib"><div><div class="player" id="pl"></div><h3 id="ti" style="margin:1rem 0 .4rem"></h3><p class="files" id="fi"></p></div>
+<div class="list" id="ls"></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script><script src="assets/app.js"></script>
+<script>
+let all=[],track=location.hash==='#gen'?'gen':'adv',cur=null;
+const pl=document.getElementById('pl'),ti=document.getElementById('ti'),fi=document.getElementById('fi'),ls=document.getElementById('ls');
+async function load(){const {data}=await sb.from('lessons').select('*').order('position');all=data||[];show()}
+function play(l){cur=l.id;pl.innerHTML='';
+if(l.id==='intro'){const v=document.createElement('video');v.controls=true;v.setAttribute('controlsList','nodownload');v.src='assets/intro.mp4';pl.append(v);ti.textContent=t('intro');fi.textContent=''}
+else{const i=document.createElement('iframe');i.src='https://drive.google.com/file/d/'+encodeURIComponent(l.drive_id)+'/preview';i.allowFullscreen=true;i.setAttribute('sandbox','allow-scripts allow-same-origin');pl.append(i);ti.textContent=l.title;
+fi.innerHTML=(l.files||[]).length?esc(t('files'))+' '+l.files.map(f=>`<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/${encodeURIComponent(f.drive_id)}/view">${esc(f.label)}</a>`).join(''):''}
+show(true)}
+function show(keep){['adv','gen'].forEach(k=>document.getElementById('t'+k).style.background=k===track?'var(--line)':'transparent');
+const items=[{id:'intro',title:t('intro'),is_free:true},...all.filter(l=>l.track===track)];
+ls.innerHTML='';if(items.length===1){const p=document.createElement('p');p.style.padding='1rem';p.textContent=t('empty');ls.append(p)}
+items.forEach((l,i)=>{const b=document.createElement('button');if(l.id===cur)b.setAttribute('aria-current','true');
+b.innerHTML=`<span>${String(i).padStart(2,'0')}</span><span>${esc(l.title)}${l.is_free?` <span class="tag">${esc(t('freeTag'))}</span>`:''}</span>`;
+b.onclick=()=>play(l);ls.append(b)});
+if(!keep&&!cur){ti.textContent=t('pick')}}
+document.getElementById('tadv').onclick=()=>{track='adv';cur=null;show()};
+document.getElementById('tgen').onclick=()=>{track='gen';cur=null;show()};
+document.addEventListener('langchange',()=>all.length&&show(true));load();
+</script></body></html>

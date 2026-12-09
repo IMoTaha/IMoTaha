@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoTaha | Library</title><link rel="icon" href="assets/icon1.jpg"><link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"></head><body>
+<header id="nav"></header>
+<main class="wrap"><h2 data-i18n="library"></h2><input id="q" data-ph="search" style="max-width:420px;margin-bottom:1rem"><div id="lb"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script><script src="assets/app.js"></script>
+<script>
+let all=[];const box=document.getElementById('lb'),q=document.getElementById('q');
+async function load(){const {data}=await sb.from('lessons').select('title,track,position,files').order('track').order('position');all=(data||[]).filter(l=>(l.files||[]).length);draw()}
+function draw(){const s=q.value.trim().toLowerCase();box.innerHTML='';let n=0;
+['adv','gen'].forEach(k=>{const rows=all.filter(l=>l.track===k&&(!s||l.title.toLowerCase().includes(s)||l.files.some(f=>f.label.toLowerCase().includes(s))));if(!rows.length)return;n++;
+box.insertAdjacentHTML('beforeend','<h3 style="margin:1.5rem 0 .8rem">'+esc(t(k))+'</h3>'+rows.map(l=>'<div class="fcard"><b>'+esc(l.title)+'</b><p class="files">'+l.files.map(f=>'<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/'+encodeURIComponent(f.drive_id)+'/view">'+esc(f.label)+'</a>').join('')+'</p></div>').join(''))});
+if(!n)box.innerHTML='<p style="color:var(--mute)">'+esc(t('nofiles'))+'</p>'}
+q.oninput=draw;document.addEventListener('langchange',()=>all.length&&draw());load();
+</script></body></html>

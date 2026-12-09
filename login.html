@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoTaha | Login</title><link rel="icon" href="assets/icon1.jpg"><link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"></head><body>
+<header id="nav"></header>
+<main class="card"><h2 data-i18n="login_h"></h2>
+<form class="box" id="f"><label><span data-i18n="email"></span><input id="e" type="email" autocomplete="email" required></label>
+<label><span data-i18n="pass"></span><input id="p" type="password" autocomplete="current-password" required></label>
+<button type="submit" data-i18n="enter"></button><p class="err" id="m" role="alert"></p></form>
+<a href="https://forms.office.com/r/GAWTce3ibP" data-i18n="noacct" style="color:var(--teal)"></a></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script><script src="assets/app.js"></script>
+<script>
+document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const m=document.getElementById('m');m.textContent='';
+const {error}=await sb.auth.signInWithPassword({email:e.value.trim(),password:p.value});
+if(error){m.textContent=t('bad');return}location.href='lessons.html'};
+</script></body></html>
